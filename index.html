@@ -62,6 +62,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .vz b{color:var(--ink)}
 .vz ol{margin:6px 0 0;padding-left:20px;color:var(--mute)}
 .vz li{margin:4px 0}
+.vobs{margin:8px 0 0;font-size:13px;color:var(--mute)}
 </style>
 <main id="lib">
   <h1>Super Read</h1>
@@ -79,7 +80,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
     <h2>Para ouvir os livros em voz alta</h2>
     <p>O Super Read usa as vozes do seu próprio celular. Baixe uma voz em português de boa qualidade (é grátis) e depois escolha essa voz no app, em <b>Aa → Voz da leitura</b>.</p>
     <div class="vz">
-      <div><b>iPhone</b><ol><li>Abra <b>Ajustes → Acessibilidade → Conteúdo Falado → Vozes</b>.</li><li>Toque em <b>Português (Brasil)</b>.</li><li>Escolha uma voz e toque para baixar. As marcadas como <b>Aprimorada</b> ou <b>Premium</b> soam mais naturais.</li><li>Feche e abra o Super Read de novo para a voz nova aparecer.</li></ol></div>
+      <div><b>iPhone</b><ol><li>Abra <b>Ajustes → Acessibilidade → Conteúdo Falado → Vozes</b>.</li><li>Toque em <b>Português (Brasil)</b>.</li><li>Escolha uma voz e toque para baixar.</li><li>Feche e abra o Super Read de novo e confira a lista em <b>Aa → Voz da leitura</b>.</li></ol><p class="vobs">Atenção: hoje o iPhone nem sempre libera para apps da web as vozes baixadas (é uma limitação da Apple). Se a voz nova não aparecer, use a <b>Automática</b>.</p></div>
       <div><b>Android</b><ol><li>Abra <b>Configurações</b> e procure por <b>“texto para voz”</b> (fica em Acessibilidade ou em Idioma, conforme a marca do celular).</li><li>Em <b>Mecanismo preferido</b>, escolha <b>Serviços de voz do Google</b>.</li><li>Toque na engrenagem → <b>Instalar dados de voz</b> → <b>Português (Brasil)</b> e baixe uma voz.</li><li>Feche e abra o Super Read de novo.</li></ol></div>
     </div>
   </section>
@@ -642,7 +643,20 @@ function follow(){
   }
   markSay();upd();
 }
+let NS=null;
+function noSleep(on){
+  try{
+    if(on){
+      if(!NS){NS=document.createElement('video');NS.setAttribute('playsinline','');NS.setAttribute('muted','');NS.muted=true;NS.loop=true;NS.setAttribute('aria-hidden','true');
+        NS.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0';
+        NS.src='data:video/mp4;base64,'+NSV;document.body.appendChild(NS)}
+      const p=NS.play();if(p&&p.catch)p.catch(()=>{});
+    }else if(NS)NS.pause();
+  }catch(e){}
+}
+const NSV="AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMxbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAlt0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAAAAABAAAAAAHTbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABfm1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAT5zdGJsAAAAtnN0c2QAAAAAAAAAAQAAAKZhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALGF2Y0MBQsAK/+EAFWdCwAraewEQAAADABAAAAMAQPEiagEABGjOPIAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAAKrAAACqwAAAAYc3R0cwAAAAAAAAABAAAABAAAIAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAABAAAAAEAAAAkc3RzegAAAAAAAAAAAAAABAAAApAAAAAJAAAACQAAAAkAAAAUc3RjbwAAAAAAAAABAAADYQAAAGJ1ZHRhAAAAWm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNjAuMTYuMTAwAAAACGZyZWUAAAKzbWRhdAAAAnoGBf//dtxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjQgcjMxMDggMzFlMTlmOSAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjMgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0wIHJlZj0xIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDE6MHgxIG1lPWhleCBzdWJtZT0yIHBzeT0xIHBzeV9yZD0xLjAwOjAuMDAgbWl4ZWRfcmVmPTAgbWVfcmFuZ2U9MTYgY2hyb21hX21lPTEgdHJlbGxpcz0wIDh4OGRjdD0wIGNxbT0wIGRlYWR6b25lPTIxLDExIGZhc3RfcHNraXA9MSBjaHJvbWFfcXBfb2Zmc2V0PTAgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBzdGl0Y2hhYmxlPTEgY29uc3RyYWluZWRfaW50cmE9MCBiZnJhbWVzPTAgd2VpZ2h0cD0wIGtleWludD0yNTAga2V5aW50X21pbj0yIHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9MTAgcmM9Y3JmIG1idHJlZT0xIGNyZj0yMy4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4wMACAAAAADmWIhAX///8PRQABPf+AAAAABUGaIBf1AAAABUGaQBf1AAAABUGaYBX1";
 async function wake(on){
+  noSleep(on);
   try{
     if(on&&!T.wl&&navigator.wakeLock){T.wl=await navigator.wakeLock.request('screen');T.wl.addEventListener('release',()=>{T.wl=null})}
     if(!on&&T.wl){const w=T.wl;T.wl=null;await w.release()}
@@ -690,6 +704,7 @@ function paintPlayer(){
   $('#pplay').textContent=T.play?'⏸':'▶';$('#pplay').setAttribute('aria-label',T.play?'Pausar':'Continuar');
   $('#prate').textContent=String(S.rate||1).replace('.',',')+'×';
   const b=B&&B.blocks[T.i];$('#plab').textContent=T.lab+(b?` · pág. ${Number(b.p)||1}`:'')+(T.play?'':' · pausado');
+  if(T.play&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&!T.hinted){T.hinted=1;$('#plab').textContent='Deixe a tela ligada: no iPhone a voz para se a tela bloquear';setTimeout(()=>{if(T.on)paintPlayer()},5000)}
 }
 function alertBox(t){$('#plab').textContent=t}
 function toggleBars(){bars=!bars;rd.classList.toggle('hide',!bars)}
@@ -723,7 +738,7 @@ $('#vtest').addEventListener('click',()=>{if(!ttsOK())return;if(T.on)ttsPause();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&T.on&&T.play){wake(true);if(!SY.speaking)ttsPlay()}});
 if(ttsOK()){loadVoices();try{SY.addEventListener('voiceschanged',loadVoices)}catch(e){SY.onvoiceschanged=loadVoices}}
 else{$('#bsay').hidden=true;$('#vrow').hidden=true}
-$('#bset').addEventListener('click',()=>openPanel('#set'));
+$('#bset').addEventListener('click',()=>{loadVoices();openPanel('#set')});
 $('#btoc').addEventListener('click',openToc);
 $('#scrim').addEventListener('click',closePanels);
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closePanels));
