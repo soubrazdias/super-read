@@ -791,6 +791,20 @@ $('#ozo').addEventListener('click',()=>{oz=Math.max(0.5,oz/1.4);drawOrig()});
 let rt=0;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(relayout,180)});
 if(document.fonts)document.fonts.ready.then(relayout).catch(()=>{});
 refreshLib();
+/* atualização automática: busca a versão mais nova quando o celular guardou uma antiga */
+const APPVER="2026-12-13c";
+function checkUpdate(){
+  if(!/github\.io$/.test(location.hostname)||!rd.hidden||!window.fetch)return;
+  fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+    const m=t.match(/const APPVER="([^"]+)"/);if(!m||m[1]===APPVER)return;
+    let tried='';try{tried=sessionStorage.getItem('sr-upd')||''}catch(e){}
+    if(tried===m[1])return;
+    try{sessionStorage.setItem('sr-upd',m[1])}catch(e){}
+    location.replace(location.pathname+'?v='+encodeURIComponent(m[1]));
+  }).catch(()=>{});
+}
+checkUpdate();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 }
 </script>
 </body>
