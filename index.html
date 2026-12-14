@@ -11,7 +11,7 @@
 <meta name="claude:search" content="Super Read: leitor de livros em PDF que extrai o texto e o remonta para a tela do celular, como um e-reader. A pessoa abre um PDF e ajusta tamanho e tipo da letra, entrelinhas, margens, alinhamento e tema, lendo em páginas ou em rolagem, com sumário e marcação de onde parou. Parecido com o modo de leitura do Kindle ou o Liquid Mode.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Atkinson+Hyperlegible:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..600;1,7..72,400..600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&family=Atkinson+Hyperlegible:wght@400;700&family=Inter:wght@400..600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#16181c);--ink:light-dark(#1d1b18,#e4e1dc);--mute:light-dark(#6f685e,#9a958d);--line:light-dark(#e6dfd3,#2c2f35);--acc:#6a3fd1}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -94,6 +94,11 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #rd.t-sepia{--rbg:#f4ecd8;--rink:#3a2e1f}
 #rd.t-escuro{--rbg:#1c1d21;--rink:#d5d3ce}
 #rd.t-preto{--rbg:#000;--rink:#b9b7b2}
+#rd.ctf.t-auto{--rbg:light-dark(#fff,#16181c);--rink:light-dark(#000,#f6f4f0)}
+#rd.ctf.t-claro{--rbg:#fff;--rink:#000}
+#rd.ctf.t-sepia{--rink:#1c1309}
+#rd.ctf.t-escuro{--rink:#f6f4f0}
+#rd.ctf.t-preto{--rink:#ecebe7}
 #rd.t-claro,#rd.t-sepia{color-scheme:light}#rd.t-escuro,#rd.t-preto{color-scheme:dark}
 .tb{position:absolute;left:0;right:0;z-index:5;display:flex;align-items:center;gap:2px;padding:6px 8px;background:var(--rbg);transition:transform .2s,opacity .2s}
 #top{top:0;padding-top:max(6px,env(safe-area-inset-top));border-bottom:1px solid color-mix(in srgb,var(--rink) 12%,transparent)}
@@ -106,7 +111,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #rng{width:100%;accent-color:var(--acc);height:30px;margin:0}
 #where{display:flex;justify-content:space-between;font-size:12px;color:var(--rmute)}
 #stage{position:absolute;inset:0;overflow:hidden}
-.txt{font-family:var(--ff);font-size:var(--fs);line-height:var(--lh);text-align:var(--al);hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+.txt{font-family:var(--ff);font-weight:var(--fw,400);font-size:var(--fs);line-height:var(--lh);text-align:var(--al);hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
 .txt p{margin:0 0 .65em;orphans:2;widows:2}
 .txt h2{font-size:1.45em;line-height:1.2;margin:1.3em 0 .6em;text-align:left;font-weight:600;break-after:avoid;hyphens:manual}
 .txt h3{font-size:1.15em;line-height:1.3;margin:1em 0 .5em;text-align:left;font-weight:600;break-after:avoid;hyphens:manual}
@@ -412,11 +417,12 @@ const OPTS=[
   {k:'lh',l:'Entrelinhas',o:[[1.35,'Justa'],[1.6,'Média'],[1.9,'Ampla']]},
   {k:'m',l:'Margens',o:[['s','Estreita'],['m','Média'],['l','Larga']]},
   {k:'al',l:'Alinhamento',o:[['justify','Justificado'],['left','À esquerda']]},
+  {k:'ct',l:'Contraste da letra',o:[['forte','Reforçado'],['normal','Normal']]},
   {k:'th',l:'Tema',o:[['auto','Automático'],['claro','Claro'],['sepia','Sépia'],['escuro','Escuro'],['preto','Preto']]},
   {k:'mode',l:'Leitura',o:[['pag','Virar páginas'],['scroll','Rolagem contínua']]},
   {k:'pgn',l:'Números das páginas do PDF',o:[[true,'Mostrar'],[false,'Ocultar']]}
 ];
-const S=Object.assign({rate:1,voice:'',fs:19,ff:'Literata',lh:1.6,m:'m',al:'justify',th:'auto',mode:'pag',pgn:true},LS.get('leitor:set',{}));
+const S=Object.assign({ct:'forte',rate:1,voice:'',fs:19,ff:'Literata',lh:1.6,m:'m',al:'justify',th:'auto',mode:'pag',pgn:true},LS.get('leitor:set',{}));
 
 let B=null,pgIdx={},pos=0,doc=null,fileBlob=null,secs=[],si=0,pi=0,np=1,step=1,bars=true,els=[],raf=0,io=null;
 const stage=$('#stage'),rd=$('#rd');
@@ -477,8 +483,12 @@ function bh(b,i){
 function buildSecs(){const s=[];let st=0,c=0,sc=0;B.blocks.forEach((b,i)=>{if(b.t==='pg'&&i>st&&(c>=110||sc>=6)){s.push([st,i]);st=i;c=0;sc=0}c++;if(b.t==='scan')sc++});s.push([st,B.blocks.length]);return s}
 const secOf=i=>{for(let k=0;k<secs.length;k++)if(i<secs[k][1])return k;return secs.length-1};
 function applyS(){
-  rd.className='t-'+S.th+(S.pgn?'':' nopg')+(S.mode==='pag'?' pagm':'')+(bars?'':' hide');
-  rd.style.setProperty('--fs',S.fs+'px');rd.style.setProperty('--ff',FF[S.ff]||FF.Literata);
+  rd.className='t-'+S.th+(S.ct==='normal'?'':' ctf')+(S.pgn?'':' nopg')+(S.mode==='pag'?' pagm':'')+(bars?'':' hide');
+  rd.style.setProperty('--fs',S.fs+'px');
+  {const vf=['Literata','Source Serif 4','Inter'].includes(S.ff),rt=document.documentElement.dataset.theme;
+   let dk=S.th==='escuro'||S.th==='preto';
+   if(S.th==='auto'){try{dk=rt?rt==='dark':matchMedia('(prefers-color-scheme: dark)').matches}catch(e){}}
+   rd.style.setProperty('--fw',S.ct==='normal'||!vf?400:(dk?470:530))}rd.style.setProperty('--ff',FF[S.ff]||FF.Literata);
   rd.style.setProperty('--lh',S.lh);rd.style.setProperty('--al',S.al);rd.style.setProperty('--m',(MARG[S.m]||24)+'px');
   paintSet();LS.set('leitor:set',S);
 }
